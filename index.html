@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAIMAG Systems — Empowering Enterprises with AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              blue:    '#1A5096',
+              blueDark:'#0F3060',
+              blueDeep:'#0A1E40',
+              green:   '#5DB840',
+              greenDark:'#4A9A33',
+              greenLight:'#7DD460',
+              midnight:'#060E1C',
+              dark:    '#0A1628',
+              card:    '#0D1E38',
+              border:  '#1A3056',
+            }
+          },
+          fontFamily: {
+            heading: ['Montserrat', 'sans-serif'],
+            body: ['Inter', 'sans-serif'],
+          },
+          letterSpacing: {
+            tightest: '-0.04em',
+            tighter: '-0.03em',
+          },
+          lineHeight: {
+            relaxed2: '1.7',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (hover: hover) {
+      *, *::before, *::after { cursor: none !important; }
+    }
+    body {
+      background-color: #060E1C;
+      font-family: 'Inter', sans-serif;
+      color: #e8edf5;
+      overflow-x: hidden;
+    }
+
+    /* ── Noise texture overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.35;
+    }
+
+    /* ── Grid background ── */
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(26,80,150,0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(26,80,150,0.08) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    /* ── Glow orbs ── */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+    }
+    .orb-blue  { background: radial-gradient(circle, rgba(26,80,150,0.55) 0%, transparent 70%); }
+    .orb-green { background: radial-gradient(circle, rgba(93,184,64,0.4) 0%, transparent 70%); }
+    .orb-teal  { background: radial-gradient(circle, rgba(26,120,180,0.3) 0%, transparent 70%); }
+
+    /* ── Gradient text ── */
+    .text-gradient {
+      background: linear-gradient(135deg, #7DD460 0%, #5DB840 30%, #3aa8d8 65%, #1A5096 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .text-gradient-blue {
+      background: linear-gradient(135deg, #5ab4e8 0%, #1A5096 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── Nav glass ── */
+    .nav-glass {
+      background: rgba(6, 14, 28, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(26,80,150,0.25);
+    }
+
+    /* ── Cards ── */
+    .card-glass {
+      background: linear-gradient(135deg, rgba(13,30,56,0.9) 0%, rgba(10,20,40,0.95) 100%);
+      border: 1px solid rgba(26,80,150,0.25);
+      box-shadow:
+        0 4px 24px rgba(0,0,0,0.4),
+        0 1px 0 rgba(93,184,64,0.08) inset;
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+    .card-glass:hover {
+      transform: translateY(-6px);
+      border-color: rgba(93,184,64,0.4);
+      box-shadow:
+        0 16px 48px rgba(0,0,0,0.5),
+        0 0 32px rgba(93,184,64,0.1),
+        0 1px 0 rgba(93,184,64,0.15) inset;
+    }
+
+    /* ── Buttons ── */
+    .btn-primary {
+      background: linear-gradient(135deg, #5DB840 0%, #4A9A33 100%);
+      color: #fff;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border-radius: 6px;
+      padding: 14px 32px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 20px rgba(93,184,64,0.35), 0 1px 0 rgba(255,255,255,0.15) inset;
+      transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.2s ease;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 8px 32px rgba(93,184,64,0.5), 0 1px 0 rgba(255,255,255,0.2) inset;
+    }
+    .btn-primary:active { transform: translateY(0) scale(0.99); }
+    .btn-primary:focus-visible { outline: 2px solid #7DD460; outline-offset: 3px; }
+
+    .btn-outline {
+      border: 1.5px solid rgba(93,184,64,0.5);
+      color: #7DD460;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      border-radius: 6px;
+      padding: 13px 30px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-outline:hover {
+      background: rgba(93,184,64,0.1);
+      border-color: #7DD460;
+      box-shadow: 0 0 20px rgba(93,184,64,0.2);
+      transform: translateY(-2px);
+    }
+    .btn-outline:active { transform: translateY(0); }
+    .btn-outline:focus-visible { outline: 2px solid #7DD460; outline-offset: 3px; }
+
+    /* ── Nav link ── */
+    .nav-link {
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      font-size: 0.875rem;
+      color: rgba(232,237,245,0.7);
+      letter-spacing: 0.01em;
+      transition: color 0.2s ease;
+      position: relative;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -3px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #5DB840, #1A5096);
+      border-radius: 2px;
+      transition: width 0.25s ease;
+    }
+    .nav-link:hover { color: #fff; }
+    .nav-link:hover::after { width: 100%; }
+    .nav-link:focus-visible { outline: 2px solid #5DB840; outline-offset: 3px; border-radius: 2px; }
+
+    /* ── Hero counter ── */
+    .stat-num {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 2.5rem;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #fff 40%, #a0bce0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── Section divider ── */
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(26,80,150,0.4), rgba(93,184,64,0.3), transparent);
+    }
+
+    /* ── Icon circle ── */
+    .icon-ring {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      border: 1px solid rgba(93,184,64,0.25);
+      background: linear-gradient(135deg, rgba(93,184,64,0.12) 0%, rgba(26,80,150,0.08) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ── Spinning logo mark ── */
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    .spin-logo { animation: spin-slow 12s linear infinite; }
+
+    /* ── Fade up animation ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.7s cubic-bezier(0.22,1,0.36,1) forwards; }
+    .delay-100 { animation-delay: 0.1s; opacity: 0; }
+    .delay-200 { animation-delay: 0.2s; opacity: 0; }
+    .delay-300 { animation-delay: 0.3s; opacity: 0; }
+    .delay-400 { animation-delay: 0.4s; opacity: 0; }
+    .delay-500 { animation-delay: 0.5s; opacity: 0; }
+
+    /* ── Pulse ring ── */
+    @keyframes pulse-ring {
+      0%   { transform: scale(1);   opacity: 0.4; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+    .pulse-ring::before, .pulse-ring::after {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(93,184,64,0.5);
+      animation: pulse-ring 2.5s ease-out infinite;
+    }
+    .pulse-ring::after { animation-delay: 1.25s; }
+
+    /* ── Scroll indicator ── */
+    @keyframes bounce-down {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(8px); }
+    }
+    .bounce-down { animation: bounce-down 1.8s ease-in-out infinite; }
+
+    /* ── Tech tag ── */
+    .tech-tag {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #5DB840;
+      background: rgba(93,184,64,0.1);
+      border: 1px solid rgba(93,184,64,0.25);
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+
+    /* ── Glowing line ── */
+    .glow-line {
+      height: 3px;
+      background: linear-gradient(90deg, #5DB840, #1A5096);
+      border-radius: 2px;
+      box-shadow: 0 0 12px rgba(93,184,64,0.6), 0 0 24px rgba(26,80,150,0.4);
+    }
+
+    /* ── Timeline dot ── */
+    .timeline-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #5DB840;
+      box-shadow: 0 0 0 4px rgba(93,184,64,0.2), 0 0 16px rgba(93,184,64,0.4);
+      flex-shrink: 0;
+    }
+
+    /* ── Image overlay ── */
+    .img-overlay {
+      position: relative;
+      overflow: hidden;
+    }
+    .img-overlay::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(6,14,28,0.8) 0%, rgba(6,14,28,0.2) 50%, transparent 100%);
+    }
+    .img-overlay .color-treat {
+      position: absolute;
+      inset: 0;
+      background: rgba(26,80,150,0.25);
+      mix-blend-mode: multiply;
+      z-index: 1;
+    }
+
+    /* ── Footer ── */
+    .footer-link {
+      color: rgba(232,237,245,0.5);
+      font-size: 0.875rem;
+      transition: color 0.2s ease;
+    }
+    .footer-link:hover { color: #7DD460; }
+    .footer-link:focus-visible { outline: 2px solid #5DB840; outline-offset: 2px; border-radius: 2px; }
+
+    /* ── Mobile menu ── */
+    #mobile-menu { transition: opacity 0.2s ease, transform 0.2s ease; }
+    #mobile-menu.hidden { opacity: 0; transform: translateY(-8px); pointer-events: none; }
+    #mobile-menu:not(.hidden) { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+    /* ── Horizontal scroll capability indicator ── */
+    .capability-track {
+      display: flex;
+      gap: 1rem;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(26,80,150,0.4) transparent;
+    }
+    .capability-track::-webkit-scrollbar { height: 4px; }
+    .capability-track::-webkit-scrollbar-track { background: transparent; }
+    .capability-track::-webkit-scrollbar-thumb { background: rgba(26,80,150,0.4); border-radius: 2px; }
+
+    /* ── Number counter ── */
+    @keyframes countUp {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    /* ── Full-bleed hero ── */
+    .hero-fullbleed {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Atmospheric layered background */
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      /* Base dark */
+      background: #060E1C;
+      z-index: 0;
+    }
+    .hero-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 90% 80% at 65% 40%, rgba(26,80,150,0.45) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 70%, rgba(15,50,100,0.6) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 60% at 10% 60%, rgba(93,184,64,0.15) 0%, transparent 55%),
+        radial-gradient(ellipse 70% 40% at 50% 0%,  rgba(20,60,120,0.3) 0%,  transparent 60%);
+    }
+    /* Vignette + left-side text readability */
+    .hero-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to right,  rgba(6,14,28,0.88) 0%, rgba(6,14,28,0.55) 55%, rgba(6,14,28,0.15) 100%),
+        linear-gradient(to bottom, rgba(6,14,28,0.4)  0%, transparent 30%, transparent 70%, rgba(6,14,28,0.7) 100%);
+    }
+
+    /* grid lines on top */
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(26,80,150,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(26,80,150,0.06) 1px, transparent 1px);
+      background-size: 70px 70px;
+      z-index: 1;
+    }
+
+    /* Mega headline */
+    .hero-mega {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: clamp(3rem, 8vw, 7.5rem);
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      color: #fff;
+      word-break: keep-all;
+    }
+    .hero-mega .line-accent {
+      background: linear-gradient(100deg, #7DD460 0%, #5DB840 40%, #3EC8A0 80%, #2AA8D8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Right thumbnail strip */
+    .thumb-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 200px;
+      flex-shrink: 0;
+    }
+    .thumb-card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      height: 120px;
+      border: 1px solid rgba(255,255,255,0.08);
+      cursor: pointer;
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .thumb-card:hover {
+      transform: scale(1.04) translateX(-4px);
+      border-color: rgba(93,184,64,0.5);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5), 4px 0 20px rgba(93,184,64,0.15);
+    }
+    .thumb-card:focus-visible {
+      outline: 2px solid #5DB840;
+      outline-offset: 3px;
+    }
+    .thumb-card .thumb-bg {
+      position: absolute;
+      inset: 0;
+    }
+    .thumb-card .thumb-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(6,14,28,0.9) 0%, rgba(6,14,28,0.3) 60%, transparent 100%);
+    }
+    .thumb-card .color-treat {
+      position: absolute;
+      inset: 0;
+      mix-blend-mode: multiply;
+    }
+    .thumb-card .thumb-label {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      right: 12px;
+      z-index: 2;
+    }
+    .thumb-card .thumb-label span {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 0.65rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .thumb-card .thumb-num {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 2;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 0.6rem;
+      color: rgba(255,255,255,0.35);
+      letter-spacing: 0.1em;
+    }
+
+    /* Social icons */
+    .social-pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .social-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255,255,255,0.5);
+      transition: color 0.2s, border-color 0.2s, background 0.2s, transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .social-icon:hover {
+      color: #fff;
+      border-color: rgba(93,184,64,0.6);
+      background: rgba(93,184,64,0.1);
+      transform: translateY(-2px);
+    }
+    .social-icon:focus-visible { outline: 2px solid #5DB840; outline-offset: 3px; }
+
+    /* Watch video button */
+    .btn-video {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: rgba(255,255,255,0.75);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: 0.875rem;
+      letter-spacing: 0.02em;
+      transition: color 0.2s ease;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-video:hover { color: #fff; }
+    .btn-video:focus-visible { outline: 2px solid #5DB840; outline-offset: 3px; border-radius: 4px; }
+    .btn-video .play-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.2s, background 0.2s, transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+      flex-shrink: 0;
+    }
+    .btn-video:hover .play-circle {
+      border-color: rgba(93,184,64,0.7);
+      background: rgba(93,184,64,0.15);
+      transform: scale(1.08);
+    }
+
+    /* Floating stat chips */
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0px); }
+      50%       { transform: translateY(-6px); }
+    }
+    .float-chip { animation: floatY 4s ease-in-out infinite; }
+    .float-chip-2 { animation: floatY 4s ease-in-out 1.3s infinite; }
+    .float-chip-3 { animation: floatY 4s ease-in-out 2.6s infinite; }
+  </style>
+</head>
+<body class="relative">
+
+<!-- ═══════════════════════════════════════════════
+     NAVIGATION (floating over hero)
+═══════════════════════════════════════════════ -->
+<nav class="nav-glass fixed top-0 left-0 right-0 z-50">
+  <div class="max-w-7xl mx-auto px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+
+      <!-- Logo -->
+      <a href="#" class="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green rounded-lg">
+        <div class="bg-white rounded-lg p-1 flex items-center">
+          <img src="brand_assets/Logo.jpeg" alt="Saimag Systems" class="h-8 w-auto" />
+        </div>
+      </a>
+
+      <!-- Desktop nav — centred -->
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#solutions"  class="nav-link">Solutions</a>
+        <a href="#technology" class="nav-link">Technology</a>
+        <a href="#about"      class="nav-link">About</a>
+        <a href="#industries" class="nav-link">Industries</a>
+        <a href="#contact"    class="nav-link">Contact</a>
+      </div>
+
+      <!-- CTA -->
+      <div class="hidden md:flex items-center gap-3">
+        <a href="#contact" class="btn-primary text-sm py-2.5 px-5">Book a Demo</a>
+      </div>
+
+      <!-- Mobile toggle -->
+      <button id="menu-toggle" class="md:hidden p-2 rounded-lg text-white/70 hover:text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green transition-colors" aria-label="Toggle menu">
+        <svg id="icon-open"  class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <svg id="icon-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="hidden md:hidden border-t border-brand-border/30">
+    <div class="px-6 py-4 flex flex-col gap-4">
+      <a href="#solutions"  class="nav-link py-1">Solutions</a>
+      <a href="#technology" class="nav-link py-1">Technology</a>
+      <a href="#about"      class="nav-link py-1">About</a>
+      <a href="#industries" class="nav-link py-1">Industries</a>
+      <a href="#contact"    class="nav-link py-1">Contact</a>
+      <a href="#contact" class="btn-primary text-sm mt-2 justify-center">Get a Demo</a>
+    </div>
+  </div>
+</nav>
+
+
+<!-- ═══════════════════════════════════════════════
+     HERO — Full-bleed immersive
+═══════════════════════════════════════════════ -->
+<section class="hero-fullbleed">
+
+  <!-- ── Atmospheric background ── -->
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+
+  <!-- Floating particle dots -->
+  <div class="absolute inset-0 pointer-events-none z-[2]">
+    <div class="absolute w-1   h-1   rounded-full bg-brand-green/70 top-[22%] left-[18%]" style="box-shadow:0 0 10px #5DB840;"></div>
+    <div class="absolute w-1.5 h-1.5 rounded-full bg-white/20       top-[45%] left-[42%]"></div>
+    <div class="absolute w-1   h-1   rounded-full bg-brand-green/50 top-[68%] left-[30%]" style="box-shadow:0 0 8px #5DB840;"></div>
+    <div class="absolute w-1   h-1   rounded-full bg-brand-blue/80  top-[30%] left-[70%]" style="box-shadow:0 0 10px #1A5096;"></div>
+    <div class="absolute w-2   h-2   rounded-full bg-white/8        top-[80%] left-[55%]"></div>
+    <div class="absolute w-1   h-1   rounded-full bg-brand-green/40 top-[12%] left-[85%]" style="box-shadow:0 0 6px #5DB840;"></div>
+  </div>
+
+  <!-- ── Main layout ── -->
+  <div class="relative z-10 flex-1 flex flex-col" style="padding-top:64px;"><!-- nav offset -->
+    <div class="flex-1 flex items-stretch max-w-[1600px] w-full mx-auto px-6 lg:px-12 xl:px-16">
+
+      <!-- ── Left: full-height copy column ── -->
+      <div class="flex-1 min-w-0 flex flex-col justify-between py-14 lg:py-20 pr-0 lg:pr-8">
+
+        <!-- Top: tag -->
+        <div class="fade-up delay-100">
+          <span class="tech-tag">Enterprise AI Platform · Davos 2026</span>
+        </div>
+
+        <!-- Middle: mega headline + body + CTAs -->
+        <div class="mt-auto mb-auto py-8">
+          <h1 class="hero-mega fade-up delay-200 mb-6">
+            Intelligence<br/>
+            <span class="line-accent">That Executes.</span>
+          </h1>
+
+          <p class="text-white/55 text-lg leading-relaxed2 max-w-lg mb-10 fade-up delay-300" style="font-family:'Inter',sans-serif;">
+            SAIMAG Systems embeds AI into the core of enterprise operations — turning raw data into decisive, real-time action. Strategic partner. Technology company. One outcome: measurable results within 90 days.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 mb-12 fade-up delay-400">
+            <a href="#solutions" class="btn-primary text-base py-3.5 px-7">
+              Explore Platform
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </a>
+            <a href="#technology" class="btn-video">
+              <span class="play-circle">
+                <svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              </span>
+              The Intelligence Loop
+            </a>
+          </div>
+
+          <!-- Stats row -->
+          <div class="flex flex-wrap gap-8 fade-up delay-500">
+            <div>
+              <div class="stat-num">15+</div>
+              <div class="text-white/35 text-xs mt-0.5 uppercase tracking-widest" style="font-family:'Inter',sans-serif;">Years</div>
+            </div>
+            <div class="w-px bg-white/10 self-stretch"></div>
+            <div>
+              <div class="stat-num">500+</div>
+              <div class="text-white/35 text-xs mt-0.5 uppercase tracking-widest" style="font-family:'Inter',sans-serif;">Enterprise Clients</div>
+            </div>
+            <div class="w-px bg-white/10 self-stretch"></div>
+            <div>
+              <div class="stat-num">20+</div>
+              <div class="text-white/35 text-xs mt-0.5 uppercase tracking-widest" style="font-family:'Inter',sans-serif;">Countries</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom: social icons -->
+        <div class="fade-up delay-500 flex items-center gap-4">
+          <div class="social-pill">
+            <a href="#" aria-label="LinkedIn" class="social-icon">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            </a>
+            <a href="#" aria-label="Twitter / X" class="social-icon">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            </a>
+            <a href="#" aria-label="YouTube" class="social-icon">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            </a>
+            <a href="#" aria-label="Instagram" class="social-icon">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+            </a>
+          </div>
+          <div class="w-px h-5 bg-white/15"></div>
+          <span class="text-white/25 text-xs tracking-widest uppercase" style="font-family:'Montserrat',sans-serif;">Follow Us</span>
+        </div>
+      </div>
+
+      <!-- ── Right: vertical thumbnail strip ── -->
+      <div class="hidden lg:flex items-center py-16">
+        <div class="thumb-strip float-chip">
+
+          <!-- Thumb 1: SAIMAG Intelligence -->
+          <a href="#solutions" class="thumb-card" tabindex="0">
+            <div class="thumb-bg" style="background: linear-gradient(135deg, #0A2040 0%, #1A5096 50%, #0A2855 100%);"></div>
+            <svg class="absolute inset-0 w-full h-full opacity-20" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice">
+              <circle cx="100" cy="60" r="40" fill="none" stroke="#5DB840" stroke-width="1.5"/>
+              <circle cx="100" cy="60" r="25" fill="none" stroke="#1A5096" stroke-width="1"/>
+              <circle cx="100" cy="60" r="10" fill="rgba(93,184,64,0.4)"/>
+              <line x1="60" y1="60" x2="20" y2="60" stroke="#5DB840" stroke-width="0.8" stroke-dasharray="3,2"/>
+              <line x1="140" y1="60" x2="180" y2="60" stroke="#5DB840" stroke-width="0.8" stroke-dasharray="3,2"/>
+              <line x1="100" y1="20" x2="100" y2="5" stroke="#5DB840" stroke-width="0.8" stroke-dasharray="3,2"/>
+            </svg>
+            <div class="thumb-overlay"></div>
+            <div class="color-treat" style="background:rgba(26,80,150,0.3);"></div>
+            <span class="thumb-num">01</span>
+            <div class="thumb-label">
+              <span>SAIMAG Intelligence™</span>
+            </div>
+          </a>
+
+          <!-- Thumb 2: SecureAI Shield -->
+          <a href="#solutions" class="thumb-card" tabindex="0">
+            <div class="thumb-bg" style="background: linear-gradient(135deg, #0A2010 0%, #1A5820 50%, #102A08 100%);"></div>
+            <svg class="absolute inset-0 w-full h-full opacity-20" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice">
+              <path d="M100,15 L145,35 L145,70 Q145,95 100,108 Q55,95 55,70 L55,35 Z" fill="none" stroke="#5DB840" stroke-width="1.5"/>
+              <path d="M100,30 L130,45 L130,68 Q130,85 100,95 Q70,85 70,68 L70,45 Z" fill="rgba(93,184,64,0.15)" stroke="#5DB840" stroke-width="0.8"/>
+              <path d="M88,62 L96,70 L114,52" fill="none" stroke="#5DB840" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <div class="thumb-overlay"></div>
+            <div class="color-treat" style="background:rgba(93,184,64,0.2);"></div>
+            <span class="thumb-num">02</span>
+            <div class="thumb-label">
+              <span>SecureAI Shield</span>
+            </div>
+          </a>
+
+          <!-- Thumb 3: PredictIQ -->
+          <a href="#solutions" class="thumb-card" tabindex="0">
+            <div class="thumb-bg" style="background: linear-gradient(135deg, #101828 0%, #0E2A4A 50%, #061020 100%);"></div>
+            <svg class="absolute inset-0 w-full h-full opacity-25" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice">
+              <polyline points="20,90 55,65 85,75 115,40 145,50 175,20" fill="none" stroke="#5DB840" stroke-width="1.5"/>
+              <circle cx="175" cy="20" r="4" fill="#5DB840"/>
+              <line x1="175" y1="20" x2="185" y2="10" stroke="#5DB840" stroke-width="1" stroke-dasharray="2,2"/>
+              <circle cx="185" cy="10" r="3" fill="rgba(93,184,64,0.5)" stroke="#5DB840" stroke-width="0.8"/>
+            </svg>
+            <div class="thumb-overlay"></div>
+            <div class="color-treat" style="background:rgba(15,48,100,0.4);"></div>
+            <span class="thumb-num">03</span>
+            <div class="thumb-label">
+              <span>PredictIQ Analytics</span>
+            </div>
+          </a>
+
+        </div>
+      </div>
+
+    </div><!-- /inner flex -->
+
+    <!-- Floating stat badges (right-center area) -->
+    <div class="hidden xl:block absolute right-[260px] top-1/3 z-20 float-chip-2">
+      <div class="card-glass rounded-2xl px-5 py-3.5 flex items-center gap-3">
+        <div class="w-2 h-2 rounded-full bg-brand-green" style="box-shadow:0 0 8px #5DB840;"></div>
+        <div>
+          <div class="text-white/80 text-sm font-semibold" style="font-family:'Montserrat',sans-serif;">AI Models Live</div>
+          <div class="text-white/35 text-xs">500+ enterprise deployments</div>
+        </div>
+      </div>
+    </div>
+    <div class="hidden xl:block absolute right-[240px] bottom-1/3 z-20 float-chip-3">
+      <div class="card-glass rounded-2xl px-5 py-3.5 flex items-center gap-3">
+        <svg class="w-4 h-4 text-brand-green flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        <div>
+          <div class="text-white/80 text-sm font-semibold" style="font-family:'Montserrat',sans-serif;">98% Retention Rate</div>
+          <div class="text-white/35 text-xs">Long-term partnership model</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 bounce-down z-10">
+      <div class="w-5 h-8 rounded-full border border-white/20 flex items-start justify-center pt-1.5">
+        <div class="w-1 h-1.5 rounded-full bg-white/50" style="animation: bounce-down 1.8s ease-in-out infinite;"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════
+     CAPABILITY STRIP
+═══════════════════════════════════════════════ -->
+<div class="relative z-10 border-y border-brand-border/30 bg-brand-dark/60 backdrop-blur-sm py-5">
+  <div class="max-w-7xl mx-auto px-6 lg:px-8">
+    <div class="capability-track">
+      <div class="flex items-center gap-2.5 flex-shrink-0">
+        <svg class="w-4 h-4 text-brand-green" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+        <span class="text-white/50 text-sm whitespace-nowrap" style="font-family:'Inter',sans-serif;">SAIMAG Intelligence™</span>
+      </div>
+      <div class="w-px h-4 bg-brand-border/40 self-center flex-shrink-0"></div>
+      <div class="flex items-center gap-2.5 flex-shrink-0">
+        <svg class="w-4 h-4 text-brand-green" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        <span class="text-white/50 text-sm whitespace-nowrap" style="font-family:'Inter',sans-serif;">SecureAI Shield</span>
+      </div>
+      <div class="w-px h-4 bg-brand-border/40 self-center flex-shrink-0"></div>
+      <div class="flex items-center gap-2.5 flex-shrink-0">
+        <svg class="w-4 h-4 text-brand-green" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>
+        <span class="text-white/50 text-sm whitespace-nowrap" style="font-family:'Inter',sans-serif;">DataBridge Cloud</span>
+      </div>
+      <div class="w-px h-4 bg-brand-border/40 self-center flex-shrink-0"></div>
+      <div class="flex items-center gap-2.5 flex-shrink-0">
+        <svg class="w-4 h-4 text-brand-green" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        <span class="text-white/50 text-sm whitespace-nowrap" style="font-family:'Inter',sans-serif;">PredictIQ Analytics</span>
+      </div>
+      <div class="w-px h-4 bg-brand-border/40 self-center flex-shrink-0"></div>
+      <div class="flex items-center gap-2.5 flex-shrink-0">
+        <svg class="w-4 h-4 text-brand-green" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+        <span class="text-white/50 text-sm whitespace-nowrap" style="font-family:'Inter',sans-serif;">AutoOps AI</span>
+      </div>
+      <div class="w-px h-4 bg-brand-border/40 self-center flex-shrink-0"></div>
+      <div class="flex items-center gap-2.5 flex-shrink-0">
+        <svg class="w-4 h-4 text-brand-green" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="text-white/50 text-sm whitespace-nowrap" style="font-family:'Inter',sans-serif;">AI Strategy Consulting</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════
+     SOLUTIONS
+═══════════════════════════════════════════════ -->
+<section id="solutions" class="relative py-28 overflow-hidden">
+  <div class="orb orb-blue w-[500px] h-[500px] top-0 right-0 opacity-30"></div>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
+    <!-- Header -->
+    <div class="max-w-2xl mb-16">
+      <div class="tech-tag mb-4">Solutions</div>
+      <h2 class="font-heading font-black text-4xl lg:text-5xl tracking-tighter mb-4">
+        Built for<br/><span class="text-gradient">Enterprise Scale</span>
+      </h2>
+      <div class="glow-line w-16 mb-5"></div>
+      <p class="text-white/50 text-lg leading-relaxed2">Six integrated products. One mission: AI that doesn't just advise — it executes.</p>
+    </div>
+
+    <!-- Card grid -->
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+
+      <!-- Card 1: SAIMAG Intelligence -->
+      <div class="card-glass rounded-2xl p-7">
+        <div class="icon-ring mb-5">
+          <svg class="w-6 h-6 text-brand-green" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+          </svg>
+        </div>
+        <h3 class="font-heading font-bold text-lg mb-3 text-white">SAIMAG Intelligence™</h3>
+        <p class="text-white/50 text-sm leading-relaxed2 mb-5">The flagship AI platform. Real-time data processing, pattern recognition, and decision intelligence — delivered through the proprietary Intelligence Loop framework. Presented at WEF Davos 2026.</p>
+        <div class="flex flex-wrap gap-2">
+          <span class="tech-tag">REAL-TIME</span>
+          <span class="tech-tag">DECISION AI</span>
+          <span class="tech-tag">INTELLIGENCE LOOP</span>
+        </div>
+      </div>
+
+      <!-- Card 2: SecureAI Shield -->
+      <div class="card-glass rounded-2xl p-7">
+        <div class="icon-ring mb-5">
+          <svg class="w-6 h-6 text-brand-green" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+          </svg>
+        </div>
+        <h3 class="font-heading font-bold text-lg mb-3 text-white">SecureAI Shield</h3>
+        <p class="text-white/50 text-sm leading-relaxed2 mb-5">AI-driven cybersecurity that adapts and learns — protecting critical enterprise systems 24/7. Helped a global bank reduce fraud by 73% in 90 days.</p>
+        <div class="flex flex-wrap gap-2">
+          <span class="tech-tag">ZERO-TRUST</span>
+          <span class="tech-tag">24/7</span>
+          <span class="tech-tag">ADAPTIVE</span>
+        </div>
+      </div>
+
+      <!-- Card 3: AI Strategy Consulting -->
+      <div class="card-glass rounded-2xl p-7">
+        <div class="icon-ring mb-5">
+          <svg class="w-6 h-6 text-brand-green" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+          </svg>
+        </div>
+        <h3 class="font-heading font-bold text-lg mb-3 text-white">AI Strategy Consulting</h3>
+        <p class="text-white/50 text-sm leading-relaxed2 mb-5">Bespoke AI transformation roadmaps — from initial assessment to full-scale deployment. Live in production in as little as 6 weeks from kickoff, without disrupting existing operations.</p>
+        <div class="flex flex-wrap gap-2">
+          <span class="tech-tag">6-WEEK DEPLOY</span>
+          <span class="tech-tag">BESPOKE</span>
+          <span class="tech-tag">ROI IN 90 DAYS</span>
+        </div>
+      </div>
+
+      <!-- Card 4: DataBridge Cloud -->
+      <div class="card-glass rounded-2xl p-7">
+        <div class="icon-ring mb-5">
+          <svg class="w-6 h-6 text-brand-green" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+          </svg>
+        </div>
+        <h3 class="font-heading font-bold text-lg mb-3 text-white">DataBridge Cloud</h3>
+        <p class="text-white/50 text-sm leading-relaxed2 mb-5">Scalable, cloud-native data platforms built for high-throughput AI workloads. Enterprise compliance built in — breaking down data silos so AI can act on the full picture.</p>
+        <div class="flex flex-wrap gap-2">
+          <span class="tech-tag">CLOUD-NATIVE</span>
+          <span class="tech-tag">COMPLIANT</span>
+          <span class="tech-tag">HIGH-THROUGHPUT</span>
+        </div>
+      </div>
+
+      <!-- Card 5: AutoOps AI -->
+      <div class="card-glass rounded-2xl p-7">
+        <div class="icon-ring mb-5">
+          <svg class="w-6 h-6 text-brand-green" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+          </svg>
+        </div>
+        <h3 class="font-heading font-bold text-lg mb-3 text-white">AutoOps AI</h3>
+        <p class="text-white/50 text-sm leading-relaxed2 mb-5">24/7 monitoring, maintenance, and optimisation of deployed AI systems. Managed AI operations so your team stays focused on strategy, not infrastructure.</p>
+        <div class="flex flex-wrap gap-2">
+          <span class="tech-tag">MANAGED</span>
+          <span class="tech-tag">24/7 OPS</span>
+          <span class="tech-tag">AUTO-OPTIMIZE</span>
+        </div>
+      </div>
+
+      <!-- Card 6 — CTA / PredictIQ -->
+      <div class="rounded-2xl p-7 relative overflow-hidden"
+           style="background:linear-gradient(135deg,rgba(93,184,64,0.15) 0%,rgba(26,80,150,0.25) 100%);border:1px solid rgba(93,184,64,0.3);">
+        <div class="absolute -bottom-8 -right-8 w-40 h-40 rounded-full" style="background:radial-gradient(circle,rgba(93,184,64,0.2) 0%,transparent 70%);"></div>
+        <div class="icon-ring mb-5">
+          <svg class="w-6 h-6 text-brand-green" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+          </svg>
+        </div>
+        <h3 class="font-heading font-bold text-lg mb-3 text-white">PredictIQ</h3>
+        <p class="text-white/60 text-sm leading-relaxed2 mb-8">Converts historical and real-time data into forward-looking intelligence. Faster decisions. Better outcomes. Built for C-suite clarity.</p>
+        <a href="#contact" class="btn-primary text-sm py-2.5 px-5">
+          Book a Demo
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+
+<!-- ═══════════════════════════════════════════════
+     TECHNOLOGY / HOW WE WORK
+═══════════════════════════════════════════════ -->
+<section id="technology" class="relative py-28 overflow-hidden">
+  <div class="orb orb-green w-[400px] h-[400px] bottom-0 left-0 opacity-25"></div>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
+    <div class="grid lg:grid-cols-2 gap-20 items-center">
+
+      <!-- Left: visual -->
+      <div class="relative">
+        <!-- Main visual card -->
+        <div class="card-glass rounded-3xl p-8 relative overflow-hidden"
+             style="box-shadow:0 0 80px rgba(26,80,150,0.2);">
+          <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-green/40 to-transparent"></div>
+
+          <!-- Process steps: The Intelligence Loop -->
+          <div class="space-y-0">
+            <div class="flex items-start gap-5 py-6 border-b border-brand-border/30">
+              <div class="icon-ring mt-0.5">
+                <span class="font-heading font-bold text-brand-green text-sm">01</span>
+              </div>
+              <div>
+                <h4 class="font-heading font-bold text-white mb-1">Assess</h4>
+                <p class="text-white/40 text-sm leading-relaxed">Deep-dive into your data landscape, legacy systems, and strategic objectives. We map gaps and quantify opportunity before writing a line of code.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-5 py-6 border-b border-brand-border/30">
+              <div class="icon-ring mt-0.5">
+                <span class="font-heading font-bold text-brand-green text-sm">02</span>
+              </div>
+              <div>
+                <h4 class="font-heading font-bold text-white mb-1">Design</h4>
+                <p class="text-white/40 text-sm leading-relaxed">Our consultants and engineers co-create an AI transformation roadmap — tailored to your industry, compliance requirements, and 90-day ROI targets.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-5 py-6 border-b border-brand-border/30">
+              <div class="icon-ring mt-0.5">
+                <span class="font-heading font-bold text-brand-green text-sm">03</span>
+              </div>
+              <div>
+                <h4 class="font-heading font-bold text-white mb-1">Deploy</h4>
+                <p class="text-white/40 text-sm leading-relaxed">Live in production in as little as 6 weeks. Zero disruption to existing operations. Security-first architecture from day one.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-5 py-6">
+              <div class="icon-ring mt-0.5">
+                <span class="font-heading font-bold text-brand-green text-sm">04</span>
+              </div>
+              <div>
+                <h4 class="font-heading font-bold text-white mb-1">Optimise</h4>
+                <p class="text-white/40 text-sm leading-relaxed">AutoOps AI monitors and refines every deployed model continuously — the loop never stops. Your AI gets smarter as your business evolves.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating badge -->
+        <div class="absolute -top-5 -right-5 card-glass rounded-2xl p-4 flex items-center gap-3"
+             style="box-shadow:0 8px 32px rgba(0,0,0,0.4);">
+          <div class="w-10 h-10 rounded-full bg-brand-green/20 flex items-center justify-center">
+            <svg class="w-5 h-5 text-brand-green" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+          <div>
+            <div class="font-heading font-bold text-white text-sm">Live in 6 Weeks</div>
+            <div class="text-white/40 text-xs">From kickoff to production</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: copy -->
+      <div>
+        <div class="tech-tag mb-4">The Intelligence Loop</div>
+        <h2 class="font-heading font-black text-4xl lg:text-5xl tracking-tighter mb-4">
+          Consulting-Led AI<br/><span class="text-gradient">That Executes</span>
+        </h2>
+        <div class="glow-line w-16 mb-6"></div>
+        <p class="text-white/50 text-lg leading-relaxed2 mb-8">
+          The Intelligence Loop is our proprietary framework — part consulting methodology, part AI deployment engine. It doesn't just advise. It embeds. It acts. It delivers measurable ROI within 90 days.
+        </p>
+
+        <div class="space-y-4 mb-10">
+          <div class="flex items-center gap-3">
+            <div class="timeline-dot"></div>
+            <span class="text-white/70 text-sm">Security-first, zero-trust architecture by default</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="timeline-dot"></div>
+            <span class="text-white/70 text-sm">Enterprise compliance built in from day one</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="timeline-dot"></div>
+            <span class="text-white/70 text-sm">Live deployment without disrupting existing operations</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="timeline-dot"></div>
+            <span class="text-white/70 text-sm">Continuous optimisation via AutoOps AI — 24/7</span>
+          </div>
+        </div>
+
+        <a href="#contact" class="btn-primary">
+          Start the Loop
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+
+<!-- ═══════════════════════════════════════════════
+     INDUSTRIES
+═══════════════════════════════════════════════ -->
+<section id="industries" class="relative py-28 overflow-hidden">
+  <div class="orb orb-blue w-[600px] h-[600px] -bottom-40 -left-40 opacity-30"></div>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
+    <div class="text-center max-w-2xl mx-auto mb-16">
+      <div class="tech-tag mb-4">Industries</div>
+      <h2 class="font-heading font-black text-4xl lg:text-5xl tracking-tighter mb-4">
+        Trusted Across<br/><span class="text-gradient">Every Sector</span>
+      </h2>
+      <div class="glow-line w-16 mx-auto mb-5"></div>
+      <p class="text-white/50 text-lg leading-relaxed2">From financial services to government — SAIMAG Systems powers enterprise AI across the sectors that matter most.</p>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+
+      <div class="card-glass rounded-2xl p-6 flex flex-col items-center gap-3 text-center group">
+        <div class="icon-ring group-hover:border-brand-green/50 transition-colors">
+          <svg class="w-6 h-6 text-brand-blue/80 group-hover:text-brand-green transition-colors" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+        </div>
+        <span class="font-heading font-bold text-xs text-white/60 group-hover:text-white/90 tracking-wide transition-colors">Financial Services</span>
+      </div>
+
+      <div class="card-glass rounded-2xl p-6 flex flex-col items-center gap-3 text-center group">
+        <div class="icon-ring group-hover:border-brand-green/50 transition-colors">
+          <svg class="w-6 h-6 text-brand-blue/80 group-hover:text-brand-green transition-colors" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+        </div>
+        <span class="font-heading font-bold text-xs text-white/60 group-hover:text-white/90 tracking-wide transition-colors">Government</span>
+      </div>
+
+      <div class="card-glass rounded-2xl p-6 flex flex-col items-center gap-3 text-center group">
+        <div class="icon-ring group-hover:border-brand-green/50 transition-colors">
+          <svg class="w-6 h-6 text-brand-blue/80 group-hover:text-brand-green transition-colors" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+        </div>
+        <span class="font-heading font-bold text-xs text-white/60 group-hover:text-white/90 tracking-wide transition-colors">Healthcare</span>
+      </div>
+
+      <div class="card-glass rounded-2xl p-6 flex flex-col items-center gap-3 text-center group">
+        <div class="icon-ring group-hover:border-brand-green/50 transition-colors">
+          <svg class="w-6 h-6 text-brand-blue/80 group-hover:text-brand-green transition-colors" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-2m-4-1v8m0 0l3-3m-3 3L9 8m-5 5h2.586a1 1 0 01.707.293l2.414 2.414a1 1 0 00.707.293h3.172a1 1 0 00.707-.293l2.414-2.414a1 1 0 01.707-.293H20"/></svg>
+        </div>
+        <span class="font-heading font-bold text-xs text-white/60 group-hover:text-white/90 tracking-wide transition-colors">Logistics</span>
+      </div>
+
+      <div class="card-glass rounded-2xl p-6 flex flex-col items-center gap-3 text-center group">
+        <div class="icon-ring group-hover:border-brand-green/50 transition-colors">
+          <svg class="w-6 h-6 text-brand-blue/80 group-hover:text-brand-green transition-colors" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </div>
+        <span class="font-heading font-bold text-xs text-white/60 group-hover:text-white/90 tracking-wide transition-colors">Energy</span>
+      </div>
+
+      <div class="card-glass rounded-2xl p-6 flex flex-col items-center gap-3 text-center group">
+        <div class="icon-ring group-hover:border-brand-green/50 transition-colors">
+          <svg class="w-6 h-6 text-brand-blue/80 group-hover:text-brand-green transition-colors" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+        </div>
+        <span class="font-heading font-bold text-xs text-white/60 group-hover:text-white/90 tracking-wide transition-colors">Manufacturing</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+
+<!-- ═══════════════════════════════════════════════
+     ABOUT / MISSION
+═══════════════════════════════════════════════ -->
+<section id="about" class="relative py-28 overflow-hidden">
+  <div class="orb orb-teal w-[500px] h-[500px] top-0 right-0 opacity-25"></div>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
+    <div class="grid lg:grid-cols-2 gap-20 items-center">
+
+      <!-- Copy -->
+      <div>
+        <div class="tech-tag mb-4">About SAIMAG</div>
+        <h2 class="font-heading font-black text-4xl lg:text-5xl tracking-tighter mb-4">
+          Strategic Partner.<br/><span class="text-gradient">Real-World Impact.</span>
+        </h2>
+        <div class="glow-line w-16 mb-6"></div>
+        <p class="text-white/60 text-lg leading-relaxed2 mb-5">
+          Founded in 2009 and headquartered in Dubai, SAIMAG Systems has spent 15+ years building AI into the fabric of enterprise operations. We are not a generic software vendor. We embed deeply, deliver measurably, and stay for the long term.
+        </p>
+        <p class="text-white/50 text-base leading-relaxed2 mb-10">
+          With offices in Singapore and Mumbai and clients across 20+ countries, our global reach is matched by deep regional expertise — Middle East, South Asia, Southeast Asia, and Europe.
+        </p>
+
+        <div class="grid grid-cols-2 gap-5">
+          <div class="card-glass rounded-xl p-5">
+            <div class="text-2xl font-heading font-black text-gradient mb-1">15+</div>
+            <div class="text-white/50 text-sm">Years of AI leadership since 2009</div>
+          </div>
+          <div class="card-glass rounded-xl p-5">
+            <div class="text-2xl font-heading font-black text-gradient mb-1">500+</div>
+            <div class="text-white/50 text-sm">Enterprise clients worldwide</div>
+          </div>
+          <div class="card-glass rounded-xl p-5">
+            <div class="text-2xl font-heading font-black text-gradient mb-1">20+</div>
+            <div class="text-white/50 text-sm">Countries across 3 continents</div>
+          </div>
+          <div class="card-glass rounded-xl p-5">
+            <div class="text-2xl font-heading font-black text-gradient mb-1">98%</div>
+            <div class="text-white/50 text-sm">Client retention rate</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual -->
+      <div class="relative">
+        <div class="card-glass rounded-3xl p-8 relative overflow-hidden"
+             style="box-shadow:0 0 80px rgba(93,184,64,0.1);">
+          <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-green/40 to-transparent"></div>
+          <div class="absolute -bottom-16 -right-16 w-64 h-64 rounded-full" style="background:radial-gradient(circle,rgba(26,80,150,0.15) 0%,transparent 70%);"></div>
+
+          <!-- Values list -->
+          <h3 class="font-heading font-bold text-white mb-6">Why SAIMAG</h3>
+          <div class="space-y-5">
+            <div class="flex items-start gap-4">
+              <div class="w-8 h-8 rounded-lg bg-brand-green/15 border border-brand-green/25 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <svg class="w-4 h-4 text-brand-green" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+              </div>
+              <div>
+                <div class="font-heading font-bold text-white text-sm mb-1">Proven at Scale</div>
+                <div class="text-white/40 text-sm leading-relaxed">500+ enterprises. 20+ countries. Measurable ROI delivered within 90 days — every engagement.</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-4">
+              <div class="w-8 h-8 rounded-lg bg-brand-green/15 border border-brand-green/25 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <svg class="w-4 h-4 text-brand-green" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+              </div>
+              <div>
+                <div class="font-heading font-bold text-white text-sm mb-1">Security-First by Default</div>
+                <div class="text-white/40 text-sm leading-relaxed">Zero-trust principles and enterprise compliance baked into every solution from day one.</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-4">
+              <div class="w-8 h-8 rounded-lg bg-brand-green/15 border border-brand-green/25 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <svg class="w-4 h-4 text-brand-green" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+              </div>
+              <div>
+                <div class="font-heading font-bold text-white text-sm mb-1">Rapid Time-to-Value</div>
+                <div class="text-white/40 text-sm leading-relaxed">Live in production in 6 weeks — without disrupting existing operations or requiring a full migration.</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-4">
+              <div class="w-8 h-8 rounded-lg bg-brand-green/15 border border-brand-green/25 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <svg class="w-4 h-4 text-brand-green" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+              </div>
+              <div>
+                <div class="font-heading font-bold text-white text-sm mb-1">Long-Term Partnership</div>
+                <div class="text-white/40 text-sm leading-relaxed">A 98% retention rate built on relationships, not contracts. We stay embedded as your AI evolves.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+
+<!-- ═══════════════════════════════════════════════
+     CTA BANNER
+═══════════════════════════════════════════════ -->
+<section class="relative py-24 overflow-hidden">
+  <!-- Background gradient -->
+  <div class="absolute inset-0" style="background:linear-gradient(135deg, rgba(10,30,64,0.95) 0%, rgba(6,14,28,0.98) 50%, rgba(10,30,40,0.95) 100%);"></div>
+  <div class="absolute inset-0" style="background:radial-gradient(ellipse 80% 60% at 50% 50%, rgba(93,184,64,0.07) 0%, transparent 70%);"></div>
+  <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-green/30 to-transparent"></div>
+  <div class="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-blue/30 to-transparent"></div>
+
+  <div class="relative z-10 max-w-4xl mx-auto px-6 lg:px-8 text-center">
+    <div class="tech-tag mb-6 inline-block">Ready to Transform?</div>
+    <h2 class="font-heading font-black text-4xl lg:text-6xl tracking-tightest mb-6">
+      AI That Doesn't<br/><span class="text-gradient">Just Advise.</span>
+    </h2>
+    <p class="text-white/50 text-xl leading-relaxed2 mb-10 max-w-2xl mx-auto">
+      Connect with our team to map your AI transformation. No pitch — just a strategic conversation with experts who've deployed across 20+ countries and 500+ enterprises.
+    </p>
+    <div class="flex flex-wrap gap-4 justify-center">
+      <a href="#contact" class="btn-primary text-base py-4 px-8">
+        Request a Free Consultation
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+      </a>
+      <a href="#solutions" class="btn-outline text-base py-4 px-8">Explore Platform</a>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+
+<!-- ═══════════════════════════════════════════════
+     CONTACT
+═══════════════════════════════════════════════ -->
+<section id="contact" class="relative py-28 overflow-hidden">
+  <div class="orb orb-green w-[400px] h-[400px] top-0 right-0 opacity-20"></div>
+  <div class="orb orb-blue  w-[400px] h-[400px] bottom-0 left-0 opacity-20"></div>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
+    <div class="grid lg:grid-cols-2 gap-16 items-start">
+
+      <!-- Left -->
+      <div>
+        <div class="tech-tag mb-4">Contact</div>
+        <h2 class="font-heading font-black text-4xl lg:text-5xl tracking-tighter mb-4">
+          Talk to Our<br/><span class="text-gradient">AI Experts</span>
+        </h2>
+        <div class="glow-line w-16 mb-6"></div>
+        <p class="text-white/50 text-lg leading-relaxed2 mb-10">
+          Whether you're exploring AI for the first time or accelerating a transformation already underway — our strategists are ready to map what's possible for your enterprise.
+        </p>
+
+        <div class="space-y-5">
+          <div class="flex items-center gap-4">
+            <div class="icon-ring">
+              <svg class="w-5 h-5 text-brand-green" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            </div>
+            <div>
+              <div class="text-white/30 text-xs font-medium uppercase tracking-widest mb-0.5">Email</div>
+              <div class="text-white/80 text-sm">info@saimagsystems.com</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="icon-ring">
+              <svg class="w-5 h-5 text-brand-green" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+            </div>
+            <div>
+              <div class="text-white/30 text-xs font-medium uppercase tracking-widest mb-0.5">Phone</div>
+              <div class="text-white/80 text-sm">+971 4 000 0000</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="icon-ring">
+              <svg class="w-5 h-5 text-brand-green" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </div>
+            <div>
+              <div class="text-white/30 text-xs font-medium uppercase tracking-widest mb-0.5">Headquarters</div>
+              <div class="text-white/80 text-sm">Dubai, UAE — Singapore — Mumbai</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: form -->
+      <div class="card-glass rounded-3xl p-8 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-green/30 to-transparent"></div>
+
+        <h3 class="font-heading font-bold text-white text-xl mb-6">Send Us a Message</h3>
+
+        <form class="space-y-5" onsubmit="return false;">
+          <div class="grid sm:grid-cols-2 gap-5">
+            <div>
+              <label class="block text-white/40 text-xs font-medium uppercase tracking-widest mb-2">First Name</label>
+              <input type="text" placeholder="John"
+                class="w-full bg-brand-dark/60 border border-brand-border/40 rounded-lg px-4 py-3 text-white/80 text-sm
+                       placeholder-white/20 focus:outline-none focus:border-brand-green/50 focus:ring-1 focus:ring-brand-green/30
+                       transition-colors" />
+            </div>
+            <div>
+              <label class="block text-white/40 text-xs font-medium uppercase tracking-widest mb-2">Last Name</label>
+              <input type="text" placeholder="Smith"
+                class="w-full bg-brand-dark/60 border border-brand-border/40 rounded-lg px-4 py-3 text-white/80 text-sm
+                       placeholder-white/20 focus:outline-none focus:border-brand-green/50 focus:ring-1 focus:ring-brand-green/30
+                       transition-colors" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-white/40 text-xs font-medium uppercase tracking-widest mb-2">Company Email</label>
+            <input type="email" placeholder="john@company.com"
+              class="w-full bg-brand-dark/60 border border-brand-border/40 rounded-lg px-4 py-3 text-white/80 text-sm
+                     placeholder-white/20 focus:outline-none focus:border-brand-green/50 focus:ring-1 focus:ring-brand-green/30
+                     transition-colors" />
+          </div>
+          <div>
+            <label class="block text-white/40 text-xs font-medium uppercase tracking-widest mb-2">Industry</label>
+            <select class="w-full bg-brand-dark/60 border border-brand-border/40 rounded-lg px-4 py-3 text-white/60 text-sm
+                           focus:outline-none focus:border-brand-green/50 focus:ring-1 focus:ring-brand-green/30
+                           transition-colors appearance-none">
+              <option value="" disabled selected>Select your industry</option>
+              <option>Financial Services</option>
+              <option>Government & Public Sector</option>
+              <option>Healthcare</option>
+              <option>Logistics & Supply Chain</option>
+              <option>Energy</option>
+              <option>Manufacturing</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-white/40 text-xs font-medium uppercase tracking-widest mb-2">Message</label>
+            <textarea rows="4" placeholder="Tell us about your AI goals or current challenges…"
+              class="w-full bg-brand-dark/60 border border-brand-border/40 rounded-lg px-4 py-3 text-white/80 text-sm
+                     placeholder-white/20 focus:outline-none focus:border-brand-green/50 focus:ring-1 focus:ring-brand-green/30
+                     transition-colors resize-none"></textarea>
+          </div>
+          <button type="submit" class="btn-primary w-full justify-center text-base py-3.5">
+            Send Message
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════════ -->
+<footer class="relative border-t border-brand-border/30 bg-brand-midnight/80 py-16">
+  <div class="max-w-7xl mx-auto px-6 lg:px-8">
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+
+      <!-- Brand -->
+      <div class="lg:col-span-1">
+        <div class="bg-white rounded-lg p-1.5 inline-flex mb-4">
+          <img src="brand_assets/Logo.jpeg" alt="Saimag Systems" class="h-9 w-auto" />
+        </div>
+        <p class="text-white/35 text-sm leading-relaxed2 max-w-xs">
+          Empowering enterprises with AI — strategy, technology, and execution. Headquartered in Dubai. Operating in 20+ countries since 2009.
+        </p>
+        <!-- Social links -->
+        <div class="flex gap-3 mt-5">
+          <a href="#" aria-label="LinkedIn" class="w-8 h-8 rounded-lg border border-brand-border/30 flex items-center justify-center text-white/30 hover:text-brand-green hover:border-brand-green/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          </a>
+          <a href="#" aria-label="Twitter" class="w-8 h-8 rounded-lg border border-brand-border/30 flex items-center justify-center text-white/30 hover:text-brand-green hover:border-brand-green/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Solutions -->
+      <div>
+        <h4 class="font-heading font-bold text-white/80 text-sm mb-4 tracking-wide">Platform</h4>
+        <ul class="space-y-2.5">
+          <li><a href="#solutions" class="footer-link">SAIMAG Intelligence™</a></li>
+          <li><a href="#solutions" class="footer-link">SecureAI Shield</a></li>
+          <li><a href="#solutions" class="footer-link">DataBridge Cloud</a></li>
+          <li><a href="#solutions" class="footer-link">AutoOps AI</a></li>
+          <li><a href="#solutions" class="footer-link">PredictIQ</a></li>
+        </ul>
+      </div>
+
+      <!-- Company -->
+      <div>
+        <h4 class="font-heading font-bold text-white/80 text-sm mb-4 tracking-wide">Company</h4>
+        <ul class="space-y-2.5">
+          <li><a href="#about"      class="footer-link">About SAIMAG</a></li>
+          <li><a href="#industries" class="footer-link">Industries</a></li>
+          <li><a href="#technology" class="footer-link">The Intelligence Loop</a></li>
+          <li><a href="#contact"    class="footer-link">Contact</a></li>
+        </ul>
+      </div>
+
+      <!-- Contact -->
+      <div>
+        <h4 class="font-heading font-bold text-white/80 text-sm mb-4 tracking-wide">Get in Touch</h4>
+        <ul class="space-y-2.5">
+          <li class="text-white/35 text-sm">info@saimagsystems.com</li>
+          <li class="text-white/35 text-sm">Dubai · Singapore · Mumbai</li>
+        </ul>
+        <a href="#contact" class="btn-primary text-sm py-2.5 px-5 mt-6 inline-flex">
+          Request Demo
+        </a>
+      </div>
+
+    </div>
+
+    <!-- Bottom bar -->
+    <div class="border-t border-brand-border/20 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p class="text-white/25 text-sm">© 2026 SAIMAG Systems®. All rights reserved. Headquartered in Dubai, UAE.</p>
+      <div class="flex gap-6">
+        <a href="#" class="footer-link">Privacy Policy</a>
+        <a href="#" class="footer-link">Terms of Use</a>
+        <a href="#" class="footer-link">Cookie Settings</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ── Cursor Follower Elements ── -->
+<div id="cursor-dot"  style="position:fixed;pointer-events:none;z-index:9999;width:8px;height:8px;background:#fff;border-radius:50%;transform:translate(-50%,-50%);top:0;left:0;"></div>
+<div id="cursor-ring" style="position:fixed;pointer-events:none;z-index:9999;width:28px;height:28px;border:1.5px solid rgba(255,255,255,0.8);border-radius:50%;transform:translate(-50%,-50%);top:0;left:0;transition:width 0.3s cubic-bezier(0.34,1.56,0.64,1),height 0.3s cubic-bezier(0.34,1.56,0.64,1),border-color 0.2s ease;"></div>
+
+<script>
+  // Mobile menu toggle
+  const menuToggle = document.getElementById('menu-toggle');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const iconOpen   = document.getElementById('icon-open');
+  const iconClose  = document.getElementById('icon-close');
+
+  menuToggle.addEventListener('click', () => {
+    const isOpen = !mobileMenu.classList.contains('hidden');
+    mobileMenu.classList.toggle('hidden');
+    iconOpen.classList.toggle('hidden', !isOpen);
+    iconClose.classList.toggle('hidden', isOpen);
+  });
+
+  // Close menu on link click
+  mobileMenu.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      mobileMenu.classList.add('hidden');
+      iconOpen.classList.remove('hidden');
+      iconClose.classList.add('hidden');
+    });
+  });
+
+  // Nav background on scroll
+  const nav = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 20) {
+      nav.style.background = 'rgba(6, 14, 28, 0.96)';
+    } else {
+      nav.style.background = 'rgba(6, 14, 28, 0.85)';
+    }
+  }, { passive: true });
+
+  // Intersection observer for scroll animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.card-glass, .stat-num').forEach(el => {
+    el.style.transition = 'opacity 0.6s cubic-bezier(0.22,1,0.36,1), transform 0.6s cubic-bezier(0.22,1,0.36,1)';
+    observer.observe(el);
+  });
+
+  // ── Cursor Follower ──────────────────────────────────────────────
+  (function () {
+    // Only run on non-touch devices
+    if (window.matchMedia('(hover: none)').matches) return;
+
+    const dot    = document.getElementById('cursor-dot');
+    const ring   = document.getElementById('cursor-ring');
+
+    const mouse  = { x: window.innerWidth / 2,  y: window.innerHeight / 2 };
+    const dotPos = { x: mouse.x, y: mouse.y };
+    const ringPos= { x: mouse.x, y: mouse.y };
+
+    const DOT_SMOOTH  = 0.20;
+    const RING_SMOOTH = 0.10;
+
+    let hovering = false;
+
+    function lerp(a, b, t) { return a + (b - a) * t; }
+
+    window.addEventListener('mousemove', e => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+
+    document.querySelectorAll('a, button, img, input, textarea, select').forEach(el => {
+      el.addEventListener('mouseenter', () => { hovering = true; });
+      el.addEventListener('mouseleave', () => { hovering = false; });
+    });
+
+    function animate() {
+      dotPos.x  = lerp(dotPos.x,  mouse.x, DOT_SMOOTH);
+      dotPos.y  = lerp(dotPos.y,  mouse.y, DOT_SMOOTH);
+      ringPos.x = lerp(ringPos.x, mouse.x, RING_SMOOTH);
+      ringPos.y = lerp(ringPos.y, mouse.y, RING_SMOOTH);
+
+      dot.style.left = dotPos.x + 'px';
+      dot.style.top  = dotPos.y + 'px';
+
+      ring.style.left = ringPos.x + 'px';
+      ring.style.top  = ringPos.y + 'px';
+      ring.style.width  = hovering ? '44px' : '28px';
+      ring.style.height = hovering ? '44px' : '28px';
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  })();
+</script>
+
+</body>
+</html>
