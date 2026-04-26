@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.expo/
+.expo-shared/
+*.log
+.env
+.env.local
+.DS_Store
+server/prisma/migrations/
+!server/prisma/migrations/.gitkeep

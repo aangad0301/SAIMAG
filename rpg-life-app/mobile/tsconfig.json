@@ -1,0 +1,12 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "baseUrl": ".",
+    "paths": {
+      "@lifequest/shared": ["../shared/src/index.ts"],
+      "@lifequest/shared/*": ["../shared/src/*"]
+    }
+  },
+  "include": ["App.tsx", "src/**/*", "../shared/src/**/*"]
+}
