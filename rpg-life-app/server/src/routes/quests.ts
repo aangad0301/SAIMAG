@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { prisma } from '../db';
-import { requireAuth, AuthedRequest } from '../middleware/auth';
+import { requireAuth } from '../middleware/auth';
 import { generateDailyQuests } from '../services/questGenerator';
 import { applyRewards } from '../services/xp';
 import { bumpStreakForMainCompletion } from '../services/streak';
@@ -12,7 +12,7 @@ router.use(requireAuth);
 
 router.get('/today', async (req, res, next) => {
   try {
-    const userId = (req as AuthedRequest).userId;
+    const userId = req.userId!;
     const quests = await generateDailyQuests(userId);
     res.json({ quests });
   } catch (err) { next(err); }
@@ -20,7 +20,7 @@ router.get('/today', async (req, res, next) => {
 
 router.post('/generate', async (req, res, next) => {
   try {
-    const userId = (req as AuthedRequest).userId;
+    const userId = req.userId!;
     // Force regen: wipe today's PENDING quests, then re-create.
     const today = new Date();
     today.setUTCHours(0, 0, 0, 0);
@@ -34,7 +34,7 @@ router.post('/generate', async (req, res, next) => {
 
 router.post('/:id/complete', async (req, res, next) => {
   try {
-    const userId = (req as AuthedRequest).userId;
+    const userId = req.userId!;
     const quest = await prisma.quest.findUnique({ where: { id: req.params.id } });
     if (!quest || quest.userId !== userId) return res.status(404).json({ error: 'Not found' });
     if (quest.status !== 'PENDING') return res.status(409).json({ error: 'Already resolved' });
@@ -59,7 +59,7 @@ router.post('/:id/complete', async (req, res, next) => {
 
 router.post('/:id/skip', async (req, res, next) => {
   try {
-    const userId = (req as AuthedRequest).userId;
+    const userId = req.userId!;
     const quest = await prisma.quest.findUnique({ where: { id: req.params.id } });
     if (!quest || quest.userId !== userId) return res.status(404).json({ error: 'Not found' });
     if (quest.status !== 'PENDING') return res.status(409).json({ error: 'Already resolved' });

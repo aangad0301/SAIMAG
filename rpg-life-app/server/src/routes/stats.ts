@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { prisma } from '../db';
-import { requireAuth, AuthedRequest } from '../middleware/auth';
+import { requireAuth } from '../middleware/auth';
 import { STAT_KEYS, StatKey } from '@lifequest/shared';
 
 const router = Router();
@@ -8,7 +8,7 @@ router.use(requireAuth);
 
 router.get('/', async (req, res, next) => {
   try {
-    const userId = (req as AuthedRequest).userId;
+    const userId = req.userId!;
     const stats = await prisma.stat.findMany({ where: { userId } });
     const map: Record<StatKey, number> = { HEALTH: 0, INTELLIGENCE: 0, DISCIPLINE: 0, SOCIAL: 0 };
     for (const s of stats) map[s.key as StatKey] = s.value;

@@ -2,8 +2,15 @@ import type { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { env } from '../env';
 
-export interface AuthedRequest extends Request {
-  userId: string;
+// Augment Express's Request so route handlers can read `req.userId` directly
+// (no casts) once requireAuth has run.
+declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace
+  namespace Express {
+    interface Request {
+      userId?: string;
+    }
+  }
 }
 
 export function requireAuth(req: Request, res: Response, next: NextFunction) {
@@ -13,7 +20,7 @@ export function requireAuth(req: Request, res: Response, next: NextFunction) {
 
   try {
     const decoded = jwt.verify(token, env.jwtSecret) as { sub: string };
-    (req as AuthedRequest).userId = decoded.sub;
+    req.userId = decoded.sub;
     next();
   } catch {
     res.status(401).json({ error: 'Invalid token' });

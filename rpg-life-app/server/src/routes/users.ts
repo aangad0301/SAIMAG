@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../db';
-import { requireAuth, AuthedRequest } from '../middleware/auth';
+import { requireAuth } from '../middleware/auth';
 import { STAT_KEYS, StatKey, deriveLevel } from '@lifequest/shared';
 
 const router = Router();
@@ -10,7 +10,7 @@ router.use(requireAuth);
 
 router.get('/me', async (req, res, next) => {
   try {
-    const userId = (req as AuthedRequest).userId;
+    const userId = req.userId!;
     const [user, stats, streak, goals] = await Promise.all([
       prisma.user.findUniqueOrThrow({ where: { id: userId } }),
       prisma.stat.findMany({ where: { userId } }),
@@ -56,7 +56,7 @@ const patchSchema = z.object({
 
 router.patch('/me', async (req, res, next) => {
   try {
-    const userId = (req as AuthedRequest).userId;
+    const userId = req.userId!;
     const body = patchSchema.parse(req.body);
 
     if (body.displayName || body.penaltiesEnabled !== undefined) {
