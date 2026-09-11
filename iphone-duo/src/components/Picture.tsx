@@ -12,10 +12,10 @@ type Props = Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'srcSet'> & {
 
 /** Responsive <img> for assets produced by the image pipeline. */
 export function Picture({ name, widths = [], width, height, sizes = '100vw', loading = 'lazy', decoding = 'async', ...rest }: Props) {
-  const srcSet = [...widths.map((w) => `/images/${name}-${w}.webp ${w}w`), `/images/${name}.webp ${width}w`].join(', ')
+  const srcSet = [...widths.map((w) => `images/${name}-${w}.webp ${w}w`), `images/${name}.webp ${width}w`].join(', ')
   return (
     <img
-      src={`/images/${name}.webp`}
+      src={`images/${name}.webp`}
       srcSet={widths.length ? srcSet : undefined}
       sizes={widths.length ? sizes : undefined}
       width={width}
